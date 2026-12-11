@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/site/Icon";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
-import { VoiLabsBar, VoiLabsMade } from "@/components/site/VoiLabsBar";
+import { VoiLabsMade, VoiLabsParent } from "@/components/site/VoiLabsBar";
 import { useI18n } from "@/i18n";
 
 export const VERSION = "0.1.0";
@@ -179,11 +179,14 @@ const NAV_LINKS = [
   ["/#faq", "faq"],
 ];
 
-/** Nav lockup: the NextHive mark and name. The VoiLabs family bar sits above. */
+/** Nav lockup: "VOILABS | NextHive", the maker first, then the product. */
 function NavBrand() {
   const { t } = useI18n();
   return (
     <div className="flex items-center gap-2">
+      <span className="mr-1.5 flex items-center gap-3.5 text-[#101410]">
+        <VoiLabsParent />
+      </span>
       <Link
         href="/"
         tabIndex={-1}
@@ -215,7 +218,7 @@ function NavBrand() {
 }
 
 export function SiteNav() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -226,8 +229,6 @@ export function SiteNav() {
   }, []);
 
   return (
-    <>
-    <VoiLabsBar current="nexthive" locale={locale} />
     <div
       className={`sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
         scrolled
@@ -278,7 +279,6 @@ export function SiteNav() {
         </header>
       </div>
     </div>
-    </>
   );
 }
 
