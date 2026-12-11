@@ -4,7 +4,12 @@ export default function Document() {
   // `lang` is filled in from the active i18n locale.
   return (
     <Html>
-      <Head />
+      <Head>
+        {/* Scroll-reveal content stays visible when JavaScript is off. */}
+        <noscript>
+          <style>{".nh-reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+      </Head>
       <body className="antialiased">
         <Main />
         <NextScript />

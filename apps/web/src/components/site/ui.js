@@ -2,6 +2,7 @@ import Head from "next/head";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/site/Icon";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
 import { useI18n } from "@/i18n";
@@ -77,10 +78,10 @@ export function Kicker({ children, dark = false }) {
  */
 export function DownloadButton({ dark = false, direct = false, children }) {
   const { t } = useI18n();
-  const className = `inline-flex items-center gap-2 h-10 px-4 text-sm font-semibold transition-transform hover:-translate-y-0.5 ${
+  const className = `group inline-flex items-center gap-2 h-11 px-5 text-sm font-semibold transition-colors ${
     dark
-      ? "bg-white text-[#0a0d0b] hover:bg-[#f1f1ee]"
-      : "bg-[#101410] text-white hover:bg-[#1e261f]"
+      ? "bg-white text-[#0a0d0b] hover:bg-[#84f3ae]"
+      : "bg-[#101410] text-white hover:bg-[#17714a]"
   }`;
   const label = children ?? (
     <>
@@ -110,7 +111,7 @@ export function GhostButton({
 }) {
   return (
     <a
-      className={`inline-flex items-center gap-2 h-10 px-4 border text-sm font-semibold transition-all hover:-translate-y-0.5 ${
+      className={`group inline-flex items-center gap-2 h-11 px-5 border text-sm font-semibold transition-colors [&_svg:last-child]:transition-transform hover:[&_svg:last-child]:translate-x-0.5 ${
         light
           ? "border-black/10 bg-white text-[#101410] hover:border-black/20 hover:bg-[#faf9f7]"
           : "border-white/15 bg-white/5 text-[#e6ece7] hover:border-white/25 hover:bg-white/10"
@@ -177,49 +178,122 @@ const NAV_LINKS = [
   ["/#faq", "faq"],
 ];
 
+/**
+ * Nav lockup: the NextHive brand with a quiet "by VoiLabs" line set under the
+ * name, so the maker is visible without competing with the product.
+ */
+function NavBrand() {
+  const { t, locale } = useI18n();
+  const tr = locale === "tr";
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/"
+        tabIndex={-1}
+        aria-hidden="true"
+        className="block w-7 h-7 shrink-0"
+      >
+        <Image
+          src="/brand/mark-dark.png"
+          alt=""
+          width={128}
+          height={128}
+          priority
+          className="w-full h-full object-contain"
+        />
+      </Link>
+      <div className="flex flex-col gap-[5px]">
+        <Link
+          href="/"
+          aria-label={t.nav.home}
+          className="inline-flex items-center gap-2 font-display text-xl leading-none tracking-tight text-[#101410]"
+        >
+          NextHive
+          <span
+            className="w-1.5 h-1.5 -ml-1 translate-y-[1px] rounded-full bg-[#75e9a1]"
+            aria-hidden="true"
+          />
+        </Link>
+        <a
+          href="https://voilabs.com"
+          title={tr ? "Bir VoiLabs ürünü" : "A VoiLabs product"}
+          className="flex items-center gap-[5px] text-[11px] font-medium leading-none text-[#5f665f]/70 transition-colors hover:text-[#101410]"
+        >
+          {tr ? null : "by"}
+          <span
+            aria-hidden="true"
+            className="block h-[10px] w-[41px] bg-current [mask:url(/voilabs-wordmark.png)_left_center/contain_no-repeat]"
+          />
+          <span className="sr-only">VoiLabs</span>
+          {tr ? "ürünü" : null}
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export function SiteNav() {
   const { t } = useI18n();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <Band>
-      <header className="h-16 px-6 md:px-10 flex items-center justify-between">
-        <Link href="/" aria-label={t.nav.home} className="flex items-center">
-          <Brand compact />
-        </Link>
-        <nav
-          className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#5f665f]"
-          aria-label={t.nav.main}
-        >
-          {NAV_LINKS.map(([href, key]) => (
-            <Link
-              key={href}
-              href={href}
-              className="hover:text-[#101410] transition-colors"
+    <div
+      className={`sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled
+          ? "border-black/10 bg-[#edece8]/70 backdrop-blur-xl shadow-[0_10px_30px_-24px_rgba(16,20,16,0.45)]"
+          : "border-black/10 bg-[#edece8]"
+      }`}
+    >
+      <div
+        className={`mx-auto max-w-[1216px] border-x border-black/10 transition-colors duration-300 ${
+          scrolled ? "bg-[#f6f5f2]/75" : "bg-[#f6f5f2]"
+        }`}
+      >
+        <header className="h-16 px-6 md:px-10 flex items-center justify-between">
+          <NavBrand />
+          <nav
+            className="hidden lg:flex items-center gap-1 text-[13px] font-medium text-[#5f665f]"
+            aria-label={t.nav.main}
+          >
+            {NAV_LINKS.map(([href, key]) => (
+              <Link
+                key={href}
+                href={href}
+                className="px-3 py-2 hover:text-[#101410] hover:bg-black/[0.04] transition-colors"
+              >
+                {t.nav.links[key]}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2.5">
+            <LanguageSwitcher />
+            <a
+              className="hidden md:inline-flex items-center gap-2 h-9 px-3.5 border border-black/10 bg-white text-[#101410] text-[13px] font-semibold transition-colors hover:bg-[#faf9f7]"
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noreferrer"
             >
-              {t.nav.links[key]}
+              <Icon name="github" size={15} />
+              {t.nav.github}
+            </a>
+            <Link
+              className="group inline-flex items-center gap-2 h-9 px-3.5 bg-[#101410] text-white text-[13px] font-semibold transition-colors hover:bg-[#17714a]"
+              href="/download"
+            >
+              <Icon name="windows" size={15} strokeWidth={1.4} />
+              {t.nav.download}
             </Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2.5">
-          <LanguageSwitcher />
-          <a
-            className="hidden md:inline-flex items-center gap-2 h-9 px-3.5 border border-black/10 bg-white text-[#101410] text-[13px] font-semibold transition-colors hover:bg-[#faf9f7]"
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Icon name="github" size={15} />
-            {t.nav.github}
-          </a>
-          <Link
-            className="inline-flex items-center gap-2 h-9 px-3.5 bg-[#101410] text-white text-[13px] font-semibold transition-transform hover:-translate-y-0.5"
-            href="/download"
-          >
-            <Icon name="windows" size={15} strokeWidth={1.4} />
-            {t.nav.download}
-          </Link>
-        </div>
-      </header>
-    </Band>
+          </div>
+        </header>
+      </div>
+    </div>
   );
 }
 
