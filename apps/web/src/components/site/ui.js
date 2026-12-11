@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/site/Icon";
 import { LanguageSwitcher } from "@/components/site/LanguageSwitcher";
+import { VoiLabsBar, VoiLabsMade } from "@/components/site/VoiLabsBar";
 import { useI18n } from "@/i18n";
 
 export const VERSION = "0.1.0";
@@ -178,13 +179,9 @@ const NAV_LINKS = [
   ["/#faq", "faq"],
 ];
 
-/**
- * Nav lockup: the NextHive brand with a quiet "by VoiLabs" line set under the
- * name, so the maker is visible without competing with the product.
- */
+/** Nav lockup: the NextHive mark and name. The VoiLabs family bar sits above. */
 function NavBrand() {
-  const { t, locale } = useI18n();
-  const tr = locale === "tr";
+  const { t } = useI18n();
   return (
     <div className="flex items-center gap-2">
       <Link
@@ -202,38 +199,23 @@ function NavBrand() {
           className="w-full h-full object-contain"
         />
       </Link>
-      <div className="flex flex-col gap-[5px]">
-        <Link
-          href="/"
-          aria-label={t.nav.home}
-          className="inline-flex items-center gap-2 font-display text-xl leading-none tracking-tight text-[#101410]"
-        >
-          NextHive
-          <span
-            className="w-1.5 h-1.5 -ml-1 translate-y-[1px] rounded-full bg-[#75e9a1]"
-            aria-hidden="true"
-          />
-        </Link>
-        <a
-          href="https://voilabs.com"
-          title={tr ? "Bir VoiLabs ürünü" : "A VoiLabs product"}
-          className="flex items-center gap-[5px] text-[11px] font-medium leading-none text-[#5f665f]/70 transition-colors hover:text-[#101410]"
-        >
-          {tr ? null : "by"}
-          <span
-            aria-hidden="true"
-            className="block h-[10px] w-[41px] bg-current [mask:url(/voilabs-wordmark.png)_left_center/contain_no-repeat]"
-          />
-          <span className="sr-only">VoiLabs</span>
-          {tr ? "ürünü" : null}
-        </a>
-      </div>
+      <Link
+        href="/"
+        aria-label={t.nav.home}
+        className="inline-flex items-center gap-2 font-display text-xl leading-none tracking-tight text-[#101410]"
+      >
+        NextHive
+        <span
+          className="w-1.5 h-1.5 -ml-1 translate-y-[1px] rounded-full bg-[#75e9a1]"
+          aria-hidden="true"
+        />
+      </Link>
     </div>
   );
 }
 
 export function SiteNav() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -244,6 +226,8 @@ export function SiteNav() {
   }, []);
 
   return (
+    <>
+    <VoiLabsBar current="nexthive" locale={locale} />
     <div
       className={`sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
         scrolled
@@ -294,11 +278,12 @@ export function SiteNav() {
         </header>
       </div>
     </div>
+    </>
   );
 }
 
 export function SiteFooter({ directDownload = false }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <footer className="relative bg-[#0a0d0b] text-[#dce2eb] overflow-hidden">
       <div className="mx-auto max-w-[1216px] px-6 md:px-10">
@@ -381,16 +366,12 @@ export function SiteFooter({ directDownload = false }) {
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 py-6 border-t border-white/10 text-xs text-[#5e6878]">
+        <div className="flex justify-center py-8 border-t border-white/10 text-[#f1f4f8]">
+          <VoiLabsMade locale={locale} light />
+        </div>
+
+        <div className="flex flex-col md:flex-row items-center justify-center gap-4 py-6 border-t border-white/10 text-xs text-[#5e6878]">
           <span>{t.footer.copyright}</span>
-          <a
-            href="https://voilabs.com"
-            target="_blank"
-            rel="noreferrer"
-            className="text-[#8490a2] hover:text-[#75e9a1] transition-colors"
-          >
-            voilabs.com
-          </a>
         </div>
 
         <div
